@@ -1,0 +1,40 @@
+name: Papan skor dari issue
+
+# Cara kerja: halaman game di GitHub Pages TIDAK punya token dan tidak menulis
+# ke repo. Tombol "Kirim skor" cuma membuka Issue baru dengan isi yang sudah
+# terisi otomatis. Workflow inilah (yang jalan di server GitHub, pakai
+# GITHUB_TOKEN rahasia milik repo) yang memparsing issue itu, memvalidasi, lalu
+# memperbarui scores.json di branch main dan gh-pages.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: scores-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  skor:
+    # issue biasa (bukan pull request) dan bukan dari bot
+    if: >-
+      github.event.issue.pull_request == null &&
+      !endsWith(github.event.issue.user.login, '[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Proses skor dari issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: node .github/scripts/update-scores.mjs
