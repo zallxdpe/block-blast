@@ -3,7 +3,7 @@
   "type": "block-blast-leaderboard",
   "note": "Diperbarui otomatis oleh .github/workflows/scores.yml dari Issue berisi skor. Halaman game hanya membaca berkas ini.",
   "updated": "2026-12-15T22:57:18.732Z",
-  "total": 2,
+  "total": 1,
   "top": [
     {
       "name": "apzal",
@@ -11,14 +11,6 @@
       "date": "2026-12-15",
       "combo": 30,
       "lines": 120
-    },
-    {
-      "name": "Uji Sistem",
-      "score": 123,
-      "date": "2026-12-16",
-      "combo": 3,
-      "lines": 2
     }
-  ],
-  "dup": false
+  ]
 }
