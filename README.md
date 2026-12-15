@@ -50,9 +50,10 @@ scores.json   # struktur papan skor global (opsional)
 
 ## Deploy di GitHub Pages (yang dipakai sekarang)
 
-1. Repo publik `block-blast`, branch `main`, semua berkas di root.
-2. Settings → Pages → Source: **Deploy from a branch** → Branch: `main` / `/ (root)` → Save.
-3. Situs jadi di `https://<username>.github.io/block-blast/`.
+- Repo publik `block-blast`. Branch **`main`** = sumber kode, branch **`gh-pages`** = yang dipublikasikan GitHub Pages (isi kedua branch saat ini sama).
+- Pages aktif dengan Source: **Deploy from a branch** → Branch: `gh-pages` / `/ (root)`.
+- Situs jadi di **https://zallxdpe.github.io/block-blast/**.
+- Kalau mengubah berkas: ubah dulu di `main`, lalu samakan perubahannya di `gh-pages`. GitHub Pages build ulang otomatis sekitar 1 menit.
 
 ## Menjalankan lokal
 
