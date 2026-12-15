@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "type": "block-blast-leaderboard",
+  "note": "Daftar skor global (opsional). Situs hanya MEMBACA berkas ini dari sisi klien. Tidak ada token atau kredensial di halaman, dan halaman tidak menulis ke repo. Kalau mau diisi, tambahkan entri ke array 'top' lalu commit manual dari akun pemilik repo.",
+  "updated": null,
+  "top": []
+}
