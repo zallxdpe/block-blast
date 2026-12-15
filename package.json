@@ -1,0 +1,18 @@
+{
+  "name": "block-blast",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Game puzzle blok 8x8 ala Block Blast: satu halaman HTML/CSS/JS tanpa framework, plus server statis Node.js 20 supaya bisa dihosting sendiri.",
+  "keywords": ["block-blast", "game", "puzzle", "html5", "nodejs"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js"
+  },
+  "main": "server.js",
+  "dependencies": {}
+}
