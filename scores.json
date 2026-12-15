@@ -2,9 +2,16 @@
   "schema": 1,
   "type": "block-blast-leaderboard",
   "note": "Diperbarui otomatis oleh .github/workflows/scores.yml dari Issue berisi skor. Halaman game hanya membaca berkas ini.",
-  "updated": "2026-12-15T22:56:40.886Z",
-  "total": 1,
+  "updated": "2026-12-15T22:57:17.556Z",
+  "total": 2,
   "top": [
+    {
+      "name": "apzal",
+      "score": 150000,
+      "date": "2026-12-15",
+      "combo": 30,
+      "lines": 120
+    },
     {
       "name": "Uji Sistem",
       "score": 123,
