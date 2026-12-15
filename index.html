@@ -83,7 +83,14 @@ body{
 .stats dt{font-size:11px;font-weight:500;color:var(--t3)}
 .stats dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 /* ---------- kontrol ---------- */
-.toolbar{display:flex;gap:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.btn .lbl{white-space:nowrap}
+/* Layar sangat sempit (Galaxy A02s 320-360px): label disembunyikan supaya
+   keempat tombol tetap muat tanpa geser ke samping; ukuran sentuh tetap 48px. */
+@media (max-width:365px){
+  .toolbar .lbl{display:none}
+  .toolbar .btn{gap:6px;padding:0 8px}
+}
 .btn{
   flex:1;min-height:48px;padding:0 12px;border-radius:var(--r2);border:1px solid var(--line2);
   background:var(--s2);color:var(--t1);font:inherit;font-size:14px;font-weight:500;
@@ -444,15 +451,15 @@ kbd{
   <div class="toolbar">
     <button id="undoBtn" class="btn" type="button">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-      Undo <span class="n" id="undoN">3</span>
+      <span class="lbl">Undo</span> <span class="n" id="undoN">3</span>
     </button>
-    <button id="newBtn" class="btn" type="button">
+    <button id="newBtn" class="btn" type="button" aria-label="Game baru">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-      Baru
+      <span class="lbl">Baru</span>
     </button>
-    <button id="skinBtn" class="btn" type="button" aria-expanded="false" aria-controls="skinDrawer">
+    <button id="skinBtn" class="btn" type="button" aria-expanded="false" aria-controls="skinDrawer" aria-label="Gaya blok">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg>
-      Gaya
+      <span class="lbl">Gaya</span>
     </button>
     <button id="sndBtn" class="btn iconbtn" type="button" aria-pressed="false" aria-label="Nyalakan suara" title="Suara">
       <svg class="ic" id="sndOn" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
