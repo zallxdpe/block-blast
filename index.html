@@ -480,7 +480,6 @@ kbd{
     <div class="dwrap">
       <div class="lb" id="lbRows"></div>
       <p class="note" id="lbNote">Memuat skor...</p>
-      <a class="btn" id="sendBtn" href="#" target="_blank" rel="noopener">Kirim skor terbaikku</a>
     </div>
   </details>
 
@@ -508,7 +507,7 @@ kbd{
       <p class="err" id="gateErr" role="alert"></p>
     </div>
     <button id="gateGo" class="btn primary" type="button">Mulai main</button>
-    <p class="note" id="gateNote">Skor terbaikmu disimpan di HP ini. Skor papan peringkat dikirim lewat GitHub Issue, jadi tidak ada token di halaman ini.</p>
+    <p class="note" id="gateNote">Skor terbaikmu disimpan di HP ini dan dikirim otomatis ke papan peringkat begitu game over. Tidak ada token atau kredensial di halaman ini.</p>
   </div>
 </div>
 
@@ -524,10 +523,10 @@ kbd{
     </dl>
     <div class="actions">
       <button id="againBtn" class="btn primary" type="button">Main lagi</button>
-      <a id="sendBtnEnd" class="btn" href="#" target="_blank" rel="noopener">Kirim ke papan peringkat</a>
       <button id="copyBtn" class="btn" type="button">Salin skor (JSON)</button>
     </div>
-    <p class="note" id="overNote">Kirim skor = buka halaman GitHub, klik Submit new issue. Bot Actions repo akan menambahkan skormu ke papan.</p>
+    <p class="note" id="overNote">Skormu dikirim otomatis ke papan peringkat begitu game over. Kalau koneksi gagal, skor tetap aman di HP ini.</p>
+    <p class="note" id="sendState" hidden></p>
   </div>
 </div>
 
@@ -536,6 +535,13 @@ kbd{
 <script>
 (function(){
 'use strict';
+/* ===== PINTU SKOR OTOMATIS =====
+   Ganti satu baris di bawah ini dengan alamat pintu skor di hosting Node 20-mu,
+   tanpa garis miring di akhir. Contoh:
+     var SCORE_ENDPOINT='https://skor.domainku.com';
+   Selama masih kosong (''), halaman tidak mengirim apa pun dan papan peringkat
+   tetap tampil seperti biasa dari scores.json. Pemain tidak pernah diminta klik. */
+var SCORE_ENDPOINT='';
 var W=8, H=8, SIZE=64, NPIECES=3, MAX_UNDO=3;
 /* Bentuk blok: c = daftar [baris,kolom] relatif, wt = bobot kemunculan. */
 var SHAPES=[
@@ -838,8 +844,7 @@ var skinDrawer=document.getElementById('skinDrawer');
 var lbRows=document.getElementById('lbRows');
 var lbNote=document.getElementById('lbNote');
 var lbNow=document.getElementById('lbNow');
-var sendBtn=document.getElementById('sendBtn');
-var sendBtnEnd=document.getElementById('sendBtnEnd');
+var sendState=document.getElementById('sendState');
 
 var cells=[];
 (function buildBoard(){
@@ -1070,7 +1075,7 @@ function submitName(){
   var first=!player, mode=gateGo.dataset.mode;
   player=v; saveName(); showName();
   gateEl.hidden=true;
-  sfx('ui'); syncSend();
+  sfx('ui'); setSendState('');
   if(first&&mode!=='edit'){ newGame(); }
 }
 /* ---------- gaya blok: pilihan, buka lewat kombo, ganti sendiri ---------- */
@@ -1212,23 +1217,45 @@ function checkUnlocks(t,extra){
 }
 
 /* ---------- papan peringkat ----------
-   Halaman ini HANYA membaca scores.json. Tidak ada token, tidak ada kredensial,
-   dan tidak ada kode di sini yang menulis ke repo. Kirim skor = pemain membuka
-   GitHub Issue (isi sudah terisi otomatis), lalu GitHub Actions repo memparsing
-   issue itu dan memperbarui scores.json. */
-var LB_REPO='https://github.com/zallxdpe/block-blast';
-var gTop=[], gLoaded=false, gErr=false;
-function issueURL(){
-  var sc=stats.best|0;
-  var title='SKOR: '+sc+' ('+(player||'Pemain')+')';
-  var body='nama: '+(player||'Pemain')+'\nskor: '+sc+'\nkombo: '+(stats.bestCombo|0)+'\nbaris: '+(stats.bestLines|0)+'\ntanggal: '+new Date().toISOString().slice(0,10)+'\n';
-  return LB_REPO+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+   Halaman ini HANYA membaca scores.json; tidak ada token dan tidak ada kredensial
+   di sini. Begitu game over, skor dikirim OTOMATIS (tanpa klik pemain) ke pintu
+   skor di hosting Node 20 lewat SCORE_ENDPOINT di paling atas skrip. Pintu itulah
+   yang menulis ke scores.json repo. Kalau kirim gagal atau pintunya belum
+   dipasang, skor tetap aman di localStorage dan papan tetap tampil normal. */
+var gTop=[], gLoaded=false, gErr=false, sentRound=false;
+function endpointURL(path){
+  if(!SCORE_ENDPOINT) return '';
+  return String(SCORE_ENDPOINT).replace(/\/+$/,'')+path;
 }
-function syncSend(){
-  var u=issueURL();
-  if(sendBtn) sendBtn.href=u;
-  if(sendBtnEnd) sendBtnEnd.href=u;
-  if(sendBtn) sendBtn.textContent='Kirim skor '+(stats.best|0)+' ke papan';
+function setSendState(msg){
+  if(!sendState) return;
+  sendState.hidden=!msg;
+  sendState.textContent=msg||'';
+}
+function sendScore(sc){
+  var val=sc|0;
+  setSendState('');
+  if(sentRound||!player||val<=0) return;
+  if(!SCORE_ENDPOINT||typeof fetch!=='function') return;
+  sentRound=true;
+  setSendState('Mengirim skor '+val+' ke papan...');
+  var ctl=null, timer=0;
+  try{ if(typeof AbortController==='function') ctl=new AbortController(); }catch(e){ ctl=null; }
+  if(ctl) timer=setTimeout(function(){ try{ ctl.abort(); }catch(e){} },8000);
+  fetch(endpointURL('/api/score'),{
+    method:'POST', mode:'cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:player,score:val,date:new Date().toISOString().slice(0,10)}),
+    signal:ctl?ctl.signal:undefined
+  }).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    setSendState('Skor '+val+' terkirim ke papan.');
+    setTimeout(loadGlobalScores,1500);
+  }).catch(function(){
+    if(timer) clearTimeout(timer);
+    setSendState('Kirim gagal, skor tetap aman di HP ini.');
+  });
 }
 function lbRow(rank,label,date,value,me){
   var row=document.createElement('div');
@@ -1252,15 +1279,14 @@ function renderLeaderboard(){
   }
   if(!n){
     var p=document.createElement('p'); p.className='note';
-    p.textContent='Belum ada skor tersimpan. Main dulu, lalu kirim skormu.';
+    p.textContent='Belum ada skor tersimpan. Main dulu; skormu masuk papan otomatis begitu game over.';
     lbRows.appendChild(p);
   }
   lbNow.textContent=(mine>0?('★ '+mine):'-');
-  if(gErr) lbNote.textContent='Papan peringkat tidak bisa dimuat (mungkin sedang offline). Skor terbaikmu tetap tersimpan di HP ini, dan bisa dikirim nanti lewat tombol di bawah.';
+  if(gErr) lbNote.textContent='Papan peringkat tidak bisa dimuat (mungkin sedang offline). Skor terbaikmu tetap tersimpan di HP ini dan dikirim lagi saat game over berikutnya.';
   else if(!gLoaded) lbNote.textContent='Memuat skor dari repo...';
-  else if(gTop.length) lbNote.textContent='Skor global dibaca dari scores.json di repo. Cara mengirim: buka issue lewat tombol di bawah, bot Actions repo yang menambahkan ke papan.';
-  else lbNote.textContent='scores.json masih kosong. Kirim skormu lewat tombol di bawah, bot Actions repo akan mengisinya.';
-  syncSend();
+  else if(gTop.length) lbNote.textContent='Papan global dibaca dari scores.json di repo. Skormu dikirim otomatis begitu game over.';
+  else lbNote.textContent='Papan masih kosong. Skor pertama masuk otomatis begitu ada yang game over.';
 }
 function loadGlobalScores(){
   if(typeof fetch!=='function'){ gLoaded=true; renderLeaderboard(); return; }
@@ -1454,7 +1480,7 @@ function finish(){
   clearGhost();
   updateStats();
   drawCursor();
-  syncSend();
+  sendScore(score);
   sfx('over');
   if(record) setTimeout(function(){ sfx('win'); showPraise(4); },REDUCED?0:260);
   try{ againBtn.focus(); }catch(e){}
@@ -1471,6 +1497,7 @@ function newGame(){
   praiseEl.className=''; praiseEl.style.opacity='0';
   gainEl.className='gain'; gainEl.textContent='';
   score=0; combo=0; bestCombo=0; lines=0; bestLines=0; cellsCleared=0; moves=0; undosLeft=MAX_UNDO; over=false; counted=false;
+  sentRound=false; setSendState('');
   hist=[]; armed=false; sel=0; cursor.x=0; cursor.y=0;
   autoUnlock();
   if(skinPref==='auto'){ var ul=unlockedList(); curSkin=(ul[(Math.random()*ul.length)|0]||SKINS[0]).code; }
