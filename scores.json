@@ -2,7 +2,16 @@
   "schema": 1,
   "type": "block-blast-leaderboard",
   "note": "Diperbarui otomatis oleh .github/workflows/scores.yml dari Issue berisi skor. Halaman game hanya membaca berkas ini.",
-  "updated": null,
-  "total": 0,
-  "top": []
+  "updated": "2026-12-15T22:56:42.234Z",
+  "total": 1,
+  "top": [
+    {
+      "name": "Uji Sistem",
+      "score": 123,
+      "date": "2026-12-16",
+      "combo": 3,
+      "lines": 2
+    }
+  ],
+  "dup": false
 }
