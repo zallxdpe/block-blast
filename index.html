@@ -32,6 +32,7 @@
   --ease:cubic-bezier(.2,.7,.3,1);
   --t-fast:120ms; --t-drop:180ms; --t-clear:280ms; --t-enter:220ms;
   --cell:32px;
+  --pz:url(assets/puzzle.jpg);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -63,7 +64,7 @@ body{
 .mark{width:18px;height:18px;flex:none;color:var(--accent);display:block}
 .brand{font-size:13px;font-weight:600;color:var(--t2)}
 .scorerow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.scorebox{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scorebox{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative}
 .k{font-size:11px;font-weight:500;color:var(--t3)}
 .k b{color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
 .k b[hidden]{display:none}
@@ -96,6 +97,7 @@ body{
 .btn .n{color:var(--t2);font-variant-numeric:tabular-nums}
 .btn:disabled .n{color:var(--t3)}
 .iconbtn{width:48px;min-width:48px;flex:none;padding:0}
+a.btn{text-decoration:none;text-align:center}
 .btn.primary{background:var(--accent-ink);border-color:transparent;color:#fff;font-weight:600}
 .btn.primary:hover{background:#6d31d6}
 /* ---------- papan ---------- */
@@ -160,7 +162,7 @@ body{
 .sbitem b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
 .sbitem.global i{color:var(--accent)}
 /* ---------- seret, toast, catatan ---------- */
-#drag{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;will-change:transform}
+#drag{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;will-change:transform;transform:translate3d(-9999px,-9999px,0)}
 #toast{
   position:fixed;left:50%;top:18%;transform:translate(-50%,8px);z-index:70;pointer-events:none;opacity:0;
   font-size:15px;font-weight:600;padding:8px 14px;border-radius:var(--r2);
@@ -207,6 +209,189 @@ kbd{
   .hint{font-size:11px}
 }
 @media (max-height:640px){.peekrow{display:none}}
+/* ---------- gerbang nama ---------- */
+#gate{
+  position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(124,58,237,.20),transparent 62%),rgba(0,0,0,.88);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+#gate[hidden]{display:none}
+.gatecard{width:100%;max-width:340px;padding:20px;display:flex;flex-direction:column;gap:14px;animation:rise var(--t-enter) var(--ease)}
+.gatecard .mark{width:24px;height:24px}
+.gatecard h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.gatecard p{margin:0;font-size:13px;line-height:1.5;color:var(--t2)}
+.field{display:flex;flex-direction:column;gap:6px}
+.lab{font-size:11px;font-weight:500;color:var(--t3)}
+#nameInput{
+  min-height:48px;padding:0 12px;border-radius:var(--r2);border:1px solid var(--line2);
+  background:#0f0d14;color:var(--t1);font:inherit;font-size:16px;width:100%;
+}
+#nameInput:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+#nameInput[aria-invalid="true"]{border-color:var(--bad)}
+.err{margin:0;font-size:12px;line-height:1.4;color:var(--bad);min-height:17px}
+/* ---------- nama pemain di kepala ---------- */
+.who{margin-left:auto;display:flex;align-items:center;gap:4px;min-width:0}
+#whoBtn{
+  min-height:44px;display:flex;align-items:center;gap:6px;max-width:190px;
+  padding:0 10px;border-radius:var(--r2);border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--t1);font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+}
+#whoBtn:hover{background:var(--s3)}
+#whoName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#whoBtn .ic{width:14px;height:14px;flex:none;color:var(--t3);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- panel yang bisa dilipat (gaya & papan peringkat) ---------- */
+.drawer{padding:0;overflow:hidden}
+.drawer>summary{
+  list-style:none;cursor:pointer;min-height:48px;padding:12px;display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;color:var(--t2);
+}
+.drawer>summary::-webkit-details-marker{display:none}
+.drawer>summary:hover{color:var(--t1)}
+.drawer>summary .now{margin-left:auto;font-weight:500;font-size:12px;color:var(--t3);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer>summary::after{
+  content:'';width:7px;height:7px;flex:none;margin-left:8px;
+  border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);
+  transform:rotate(45deg) translate(-1px,-1px);
+  transition:transform var(--t-fast) var(--ease);
+}
+.drawer[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.dwrap{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.chip{
+  min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;
+  border:1px solid var(--line2);background:var(--s2);color:var(--t1);font:inherit;font-size:12px;font-weight:500;
+  cursor:pointer;text-align:left;transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);
+}
+.chip:hover{background:var(--s3)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:rgba(168,85,247,.14)}
+.chip[disabled]{color:var(--t3);background:rgba(255,255,255,.02);border-color:var(--line);cursor:not-allowed}
+.chip .sw{width:20px;height:20px;flex:none;border-radius:5px;background-image:linear-gradient(158deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.3)}
+.chip[disabled] .sw{opacity:.35}
+.chip .lr{font-size:10px;font-weight:500;color:var(--t3);margin-left:auto}
+.lb{display:flex;flex-direction:column}
+.lbrow{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.lbrow:first-child{border-top:0}
+.lbrow i{font-style:normal;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;min-width:22px}
+.lbrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow em{font-style:normal;font-size:11px;color:var(--t3);margin-left:auto;flex:none}
+.lbrow b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.lbrow.me span{color:var(--accent);font-weight:600}
+.note{margin:0;font-size:11px;line-height:1.5;color:var(--t3)}
+/* ---------- pujian, ledakan skor, getaran papan ---------- */
+#praise{
+  position:fixed;left:50%;top:36%;z-index:75;pointer-events:none;opacity:0;
+  font-weight:600;letter-spacing:-.02em;text-align:center;max-width:94vw;
+  text-shadow:0 4px 22px rgba(0,0,0,.72);
+}
+#praise.show{animation:praisePop 950ms var(--ease) forwards}
+#praise.t1{font-size:clamp(20px,6.4vw,26px);color:var(--t1)}
+#praise.t2{font-size:clamp(22px,7vw,30px);color:#d8b4fe}
+#praise.t3{font-size:clamp(24px,7.8vw,34px);color:var(--accent)}
+#praise.t4{font-size:clamp(26px,8.4vw,38px);color:#e879f9}
+#praise.t5{font-size:clamp(28px,9vw,42px);color:#fbbf24}
+#praise.t6{font-size:clamp(30px,9.6vw,46px);color:#fff;text-shadow:0 0 24px rgba(168,85,247,.95),0 4px 22px rgba(0,0,0,.7)}
+@keyframes praisePop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+  16%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  32%{transform:translate(-50%,-50%) scale(1)}
+  72%{opacity:1;transform:translate(-50%,-52%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-64%) scale(1.02)}
+}
+.gain{
+  position:absolute;right:0;top:-2px;font-size:14px;font-weight:600;color:var(--accent);
+  font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;
+}
+.gain.show{animation:gainUp 720ms var(--ease) forwards}
+@keyframes gainUp{
+  0%{opacity:0;transform:translateY(5px)}
+  22%{opacity:1;transform:translateY(0)}
+  100%{opacity:0;transform:translateY(-13px)}
+}
+@keyframes shake{
+  0%,100%{transform:translate3d(0,0,0)}
+  18%{transform:translate3d(-3px,1px,0)}
+  38%{transform:translate3d(3px,-1px,0)}
+  58%{transform:translate3d(-2px,0,0)}
+  78%{transform:translate3d(2px,1px,0)}
+}
+#board.shake{animation:shake 300ms var(--ease)}
+.cell.clearing{animation-delay:var(--dl,0ms)}
+.cell.clearing::before{
+  content:'';position:absolute;inset:-2px;border-radius:inherit;background:var(--a,#fff);opacity:0;
+  animation:flash 300ms var(--ease) forwards;
+}
+@keyframes flash{0%{opacity:0}16%{opacity:.9}100%{opacity:0}}
+/* Pratinjau "mau pecah": saat blok digeser ke posisi yang bakal melengkapi
+   baris/kolom, sel yang tertuju berdenyut lebih dulu supaya pemain siap. */
+.cell.pre-clear{
+  box-shadow:inset 0 0 0 2px rgba(216,180,254,.9),inset 0 0 20px rgba(168,85,247,.3);
+}
+.cell.pre-clear::before{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(216,180,254,.42),rgba(168,85,247,.2));
+  animation:prePulse 620ms ease-in-out infinite;
+}
+@keyframes prePulse{0%,100%{opacity:.3}50%{opacity:.9}}
+#board.pre-armed .cell.pre-clear{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),inset 0 0 24px rgba(232,121,249,.4)}
+/* ---------- gaya blok (skin) ---------- */
+.cell.sk-1{
+  background-image:linear-gradient(180deg,var(--a),var(--b));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.52),inset -2px -3px 0 rgba(0,0,0,.4),0 2px 4px rgba(0,0,0,.5);
+}
+.cell.sk-1::after{content:'';position:absolute;left:18%;top:14%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.5);filter:blur(1px)}
+.cell.sk-2{
+  border-radius:34%;
+  background-image:radial-gradient(60% 55% at 32% 26%,rgba(255,255,255,.6),rgba(255,255,255,0) 62%),linear-gradient(158deg,var(--a),var(--b));
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.26),inset 0 2px 0 rgba(255,255,255,.3),0 2px 5px rgba(0,0,0,.42);
+}
+.cell.sk-3{
+  background-image:none;background-color:rgba(255,255,255,.03);
+  box-shadow:inset 0 0 0 1.5px var(--a),0 0 9px -1px var(--a);
+}
+.cell.sk-4{
+  background-image:linear-gradient(160deg,rgba(255,255,255,.44),rgba(255,255,255,.06) 55%,rgba(255,255,255,.18)),linear-gradient(158deg,var(--a),var(--b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.14),0 1px 4px rgba(0,0,0,.4);
+}
+.cell.sk-5{
+  border-radius:2px;
+  background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px),linear-gradient(158deg,var(--a),var(--b));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);
+}
+.cell.sk-6{
+  border-radius:2px;background-image:none;background-color:var(--b);
+  box-shadow:inset 3px 3px 0 var(--a),inset -3px -3px 0 rgba(0,0,0,.5);
+}
+.cell.sk-7,.cell.sk-8{background-color:var(--b);background-repeat:no-repeat}
+.cell.sk-7{background-image:var(--pz);background-size:800% 800%;background-position:var(--px,0) var(--py,0)}
+.cell.sk-8{background-image:var(--mm),linear-gradient(158deg,var(--a),var(--b));background-size:cover,cover;background-position:center,center}
+.mini.sk-1 .mcell.c1,.mini.sk-1 .mcell.c2,.mini.sk-1 .mcell.c3,.mini.sk-1 .mcell.c4,.mini.sk-1 .mcell.c5,.mini.sk-1 .mcell.c6,.mini.sk-1 .mcell.c7{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset -1px -2px 0 rgba(0,0,0,.4)
+}
+.mini.sk-2 .mcell.c1,.mini.sk-2 .mcell.c2,.mini.sk-2 .mcell.c3,.mini.sk-2 .mcell.c4,.mini.sk-2 .mcell.c5,.mini.sk-2 .mcell.c6,.mini.sk-2 .mcell.c7{
+  border-radius:38%;background-image:radial-gradient(60% 55% at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 62%),linear-gradient(158deg,var(--a),var(--b))
+}
+.mini.sk-3 .mcell.c1,.mini.sk-3 .mcell.c2,.mini.sk-3 .mcell.c3,.mini.sk-3 .mcell.c4,.mini.sk-3 .mcell.c5,.mini.sk-3 .mcell.c6,.mini.sk-3 .mcell.c7{
+  background-image:none;background-color:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1.5px var(--a)
+}
+.mini.sk-4 .mcell.c1,.mini.sk-4 .mcell.c2,.mini.sk-4 .mcell.c3,.mini.sk-4 .mcell.c4,.mini.sk-4 .mcell.c5,.mini.sk-4 .mcell.c6,.mini.sk-4 .mcell.c7{
+  background-image:linear-gradient(160deg,rgba(255,255,255,.44),rgba(255,255,255,.06) 55%,rgba(255,255,255,.2)),linear-gradient(158deg,var(--a),var(--b))
+}
+.mini.sk-5 .mcell.c1,.mini.sk-5 .mcell.c2,.mini.sk-5 .mcell.c3,.mini.sk-5 .mcell.c4,.mini.sk-5 .mcell.c5,.mini.sk-5 .mcell.c6,.mini.sk-5 .mcell.c7{
+  border-radius:1px;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px),linear-gradient(158deg,var(--a),var(--b))
+}
+.mini.sk-6 .mcell.c1,.mini.sk-6 .mcell.c2,.mini.sk-6 .mcell.c3,.mini.sk-6 .mcell.c4,.mini.sk-6 .mcell.c5,.mini.sk-6 .mcell.c6,.mini.sk-6 .mcell.c7{
+  border-radius:1px;background-image:none;background-color:var(--b);box-shadow:inset 2px 2px 0 var(--a),inset -2px -2px 0 rgba(0,0,0,.5)
+}
+.mini.sk-7 .mcell.c1,.mini.sk-7 .mcell.c2,.mini.sk-7 .mcell.c3,.mini.sk-7 .mcell.c4,.mini.sk-7 .mcell.c5,.mini.sk-7 .mcell.c6,.mini.sk-7 .mcell.c7{
+  background-image:var(--pz),linear-gradient(158deg,var(--a),var(--b));background-size:cover;background-position:center
+}
+.mini.sk-8 .mcell.c1,.mini.sk-8 .mcell.c2,.mini.sk-8 .mcell.c3,.mini.sk-8 .mcell.c4,.mini.sk-8 .mcell.c5,.mini.sk-8 .mcell.c6,.mini.sk-8 .mcell.c7{
+  background-image:var(--mm),linear-gradient(158deg,var(--a),var(--b));background-size:cover;background-position:center
+}
+@media (max-width:340px){
+  .skins{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  #whoBtn{max-width:132px}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important}
 }
@@ -223,11 +408,18 @@ kbd{
         <rect x="14.2" y="14.2" width="6.6" height="6.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
       </svg>
       <span class="brand">Block Blast</span>
+      <div class="who">
+        <button id="whoBtn" type="button" title="Ganti nama pemain">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>
+          <span id="whoName">Pemain</span>
+        </button>
+      </div>
     </div>
     <div class="scorerow">
       <div class="scorebox">
         <span class="k">Skor<b id="comboTag" hidden></b></span>
         <span id="score" class="score">0</span>
+        <span class="gain" id="gain" aria-hidden="true"></span>
       </div>
       <dl class="stats">
         <div><dt>Best</dt><dd id="best">0</dd></div>
@@ -236,21 +428,6 @@ kbd{
       </dl>
     </div>
   </header>
-
-  <div class="toolbar">
-    <button id="undoBtn" class="btn" type="button">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-      Undo <span class="n" id="undoN">3</span>
-    </button>
-    <button id="newBtn" class="btn" type="button">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-      Baru
-    </button>
-    <button id="sndBtn" class="btn iconbtn" type="button" aria-pressed="false" aria-label="Nyalakan suara" title="Suara">
-      <svg class="ic" id="sndOn" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
-      <svg class="ic" id="sndOff" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="m22 9-6 6"></path><path d="m16 9 6 6"></path></svg>
-    </button>
-  </div>
 
   <section class="boardpanel panel">
     <div id="board" class="board" role="grid" aria-label="Papan permainan 8 kali 8"></div>
@@ -264,18 +441,69 @@ kbd{
     </div>
   </section>
 
-  <section class="scoreboard panel" id="scoreboard" hidden>
-    <span class="k" id="sbTitle">Skor</span>
-    <div class="sbrow" id="sbLocal"></div>
-    <div class="sbrow" id="sbGlobal" hidden></div>
-  </section>
+  <div class="toolbar">
+    <button id="undoBtn" class="btn" type="button">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+      Undo <span class="n" id="undoN">3</span>
+    </button>
+    <button id="newBtn" class="btn" type="button">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+      Baru
+    </button>
+    <button id="skinBtn" class="btn" type="button" aria-expanded="false" aria-controls="skinDrawer">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg>
+      Gaya
+    </button>
+    <button id="sndBtn" class="btn iconbtn" type="button" aria-pressed="false" aria-label="Nyalakan suara" title="Suara">
+      <svg class="ic" id="sndOn" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+      <svg class="ic" id="sndOff" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="m22 9-6 6"></path><path d="m16 9 6 6"></path></svg>
+    </button>
+  </div>
 
-  <p class="hint">Seret blok ke papan, atau ketuk blok lalu ketuk papan. Undo 3x per game.</p>
+  <details class="panel drawer" id="skinDrawer">
+    <summary>Gaya blok <span class="now" id="skinNow">Klasik</span></summary>
+    <div class="dwrap">
+      <div class="skins" id="skins" role="group" aria-label="Pilih gaya blok"></div>
+      <p class="note" id="skinNote">Gaya baru kebuka saat kamu bikin kombo. Pilih Auto kalau mau gaya berganti sendiri; gaya yang dikunci kebuka otomatis begitu syaratnya tercapai.</p>
+    </div>
+  </details>
+
+  <details class="panel drawer" id="scoreboard">
+    <summary>Papan peringkat <span class="now" id="lbNow">-</span></summary>
+    <div class="dwrap">
+      <div class="lb" id="lbRows"></div>
+      <p class="note" id="lbNote">Memuat skor...</p>
+      <a class="btn" id="sendBtn" href="#" target="_blank" rel="noopener">Kirim skor terbaikku</a>
+    </div>
+  </details>
+
+  <p class="hint">Seret blok ke papan, atau ketuk blok lalu ketuk papan. Undo 3x per game. Gaya blok kebuka lewat kombo.</p>
   <p class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pilih blok &middot; panah gerak &middot; <kbd>Enter</kbd> pasang &middot; <kbd>U</kbd> undo &middot; <kbd>R</kbd> baru</p>
 </div>
 
 <div id="drag" aria-hidden="true"></div>
 <div id="toast" aria-hidden="true"></div>
+<div id="praise" aria-hidden="true"></div>
+
+<div id="gate" hidden>
+  <div class="gatecard panel" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="8" height="8" rx="2" fill="currentColor"></rect>
+      <rect x="13.5" y="2.5" width="8" height="8" rx="2" fill="currentColor" opacity=".5"></rect>
+      <rect x="2.5" y="13.5" width="8" height="8" rx="2" fill="currentColor" opacity=".5"></rect>
+      <rect x="14.2" y="14.2" width="6.6" height="6.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+    </svg>
+    <h2 id="gateTitle">Siapa yang main?</h2>
+    <p id="gateSub">Isi nama dulu, biar skormu bisa masuk papan peringkat. Cukup sekali, tersimpan di HP-mu.</p>
+    <div class="field">
+      <label class="lab" for="nameInput">Nama pemain</label>
+      <input id="nameInput" type="text" inputmode="text" autocomplete="nickname" maxlength="16" spellcheck="false" placeholder="mis. Sukrim" aria-describedby="gateErr">
+      <p class="err" id="gateErr" role="alert"></p>
+    </div>
+    <button id="gateGo" class="btn primary" type="button">Mulai main</button>
+    <p class="note" id="gateNote">Skor terbaikmu disimpan di HP ini. Skor papan peringkat dikirim lewat GitHub Issue, jadi tidak ada token di halaman ini.</p>
+  </div>
+</div>
 
 <div id="over" hidden>
   <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="overTitle">
@@ -289,8 +517,10 @@ kbd{
     </dl>
     <div class="actions">
       <button id="againBtn" class="btn primary" type="button">Main lagi</button>
+      <a id="sendBtnEnd" class="btn" href="#" target="_blank" rel="noopener">Kirim ke papan peringkat</a>
       <button id="copyBtn" class="btn" type="button">Salin skor (JSON)</button>
     </div>
+    <p class="note" id="overNote">Kirim skor = buka halaman GitHub, klik Submit new issue. Bot Actions repo akan menambahkan skormu ke papan.</p>
   </div>
 </div>
 
@@ -343,6 +573,36 @@ var PALETTE=[null,
   {a:'#a5b4fc',b:'#4f46e5',g:'rgba(165,180,252,.32)'}
 ];
 var PAL_N=PALETTE.length-1;
+/* ---------- gaya blok ---------- */
+/* code disimpan per blok saat ditaruh, jadi blok lama tetap dengan gayanya sendiri. */
+var SKINS=[
+  {id:'klasik',n:'Klasik',code:0,sw:['#c084fc','#7c3aed']},
+  {id:'bevel',n:'3D',code:1,sw:['#67e8f9','#2563eb']},
+  {id:'jelly',n:'Jelly',code:2,sw:['#f9a8d4','#db2777']},
+  {id:'neon',n:'Neon',code:3,combo:2,req:'kombo x2',sw:['#a855f7','#22d3ee']},
+  {id:'kaca',n:'Kaca',code:4,combo:3,req:'kombo x3',sw:['#e9d5ff','#7c3aed']},
+  {id:'pixel',n:'Pixel',code:5,lines:3,req:'3 baris sekaligus',sw:['#fcd34d','#f59e0b']},
+  {id:'retro',n:'Retro',code:6,score:1000,req:'skor 1000',sw:['#6ee7b7','#059669']},
+  {id:'foto',n:'Foto',code:7,combo:4,req:'kombo x4',sw:['#f0abfc','#7c3aed']},
+  {id:'meme',n:'Meme',code:8,combo:5,req:'kombo x5',sw:['#fda4af','#e11d48']}
+];
+var SCODES={};
+for(var _si=0;_si<SKINS.length;_si++) SCODES[SKINS[_si].code]=SKINS[_si];
+function skinById(id){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return null; }
+/* Meme berbahasa Indonesia dari repo publik, dipakai lewat URL raw. Kalau gagal
+   dimuat, blok otomatis pakai gaya lain (tidak pernah kosong). */
+var MEME_BASE='https://raw.githubusercontent.com/vandebry10-star/random-meme-lokal/main/meme-';
+var MEME_IDS=[17,66,131,148,164,180,245,278,310,424,441,457,506,559,571,620];
+function memeURL(i){ return MEME_BASE+MEME_IDS[i]+'.jpg'; }
+/* Kata pujian bertingkat: makin tinggi tingkatnya, makin heboh. */
+var PWORDS={1:['Good!','Nice!'],2:['Great!','Nice one!'],3:['Awesome!','Great job!'],4:['Excellent!','Awesome!'],5:['Unbelievable!','Excellent!'],6:['LEGENDARY!','Unbelievable!']};
+/* Berkas sfx (CC0, disimpan di repo sendiri). Dimuat hanya setelah suara dinyalakan. */
+var KIT={
+  place:'assets/sfx/place.mp3', clear:'assets/sfx/clear.mp3', blast:'assets/sfx/explode.mp3',
+  combo:'assets/sfx/combo.mp3', comboBig:'assets/sfx/combo2.mp3', jack:'assets/sfx/jackpot.mp3',
+  p1:'assets/sfx/praise1.mp3', p2:'assets/sfx/praise2.mp3', p3:'assets/sfx/praise3.mp3',
+  over:'assets/sfx/over.mp3', win:'assets/sfx/win.mp3', unlock:'assets/sfx/unlock.mp3', ui:'assets/sfx/ui.mp3'
+};
 var REDUCED=false;
 try{ REDUCED=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
 
@@ -379,22 +639,24 @@ function genSet(){
 }
 /* ---------- statistik lokal (localStorage) ---------- */
 var LS='bb.stats.v1';
-var stats={best:0,games:0,bestCombo:0,lines:0,totalScore:0,last:0,hist:[]};
+var stats={best:0,games:0,bestCombo:0,bestLines:0,lines:0,totalScore:0,last:0,hist:[]};
 function loadStats(){
   try{
     var raw=localStorage.getItem(LS);
     if(!raw) return;
     var s=JSON.parse(raw)||{};
     stats.best=s.best|0; stats.games=s.games|0; stats.bestCombo=s.bestCombo|0;
+    stats.bestLines=s.bestLines|0;
     stats.lines=s.lines|0; stats.totalScore=s.totalScore|0; stats.last=s.last|0;
     stats.hist=Array.isArray(s.hist)?s.hist.filter(function(n){return typeof n==='number'&&isFinite(n);}).slice(0,10):[];
   }catch(e){}
 }
 function saveStats(){ try{ localStorage.setItem(LS, JSON.stringify(stats)); }catch(e){} }
 
-/* ---------- efek suara: dibuat di kode (Web Audio), tanpa berkas audio ---------- */
+/* ---------- efek suara: berkas sfx CC0 (self-hosted) + cadangan sintesis Web Audio ---------- */
 var SND_LS='bb.sound.v1';
 var sound=false, actx=null, master=null, soundOk=true;
+var vurls={}, voices={}, vmiss={}, kvpos={}, kitOn=false;
 function loadSound(){ try{ sound=localStorage.getItem(SND_LS)==='1'; }catch(e){} }
 function saveSound(){ try{ localStorage.setItem(SND_LS, sound?'1':'0'); }catch(e){} }
 function audioCtx(){
@@ -424,33 +686,103 @@ function burst(at,dur,peak,freq){
   var g=actx.createGain(); g.gain.value=peak;
   src.connect(f); f.connect(g); g.connect(master); src.start(at);
 }
-function sfx(name,extra){
-  if(!sound) return;
-  var ac=audioCtx(); if(!ac) return;
-  if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
-  var t=ac.currentTime+0.005;
+/* Berkas sfx cuma diunduh setelah suara dinyalakan, jadi 0 byte audio saat mati.
+   Kalau satu berkas gagal (offline, 404), bunyi jatuh ke sintesis dan tidak pecah. */
+function loadKit(){
+  if(kitOn) return; kitOn=true;
+  for(var k in KIT){ if(KIT.hasOwnProperty(k)) vurls[k]=KIT[k]; }
+}
+function hit(key,vol,rate){
+  if(!sound||typeof Audio!=='function'||vmiss[key]||!vurls[key]) return false;
+  try{
+    var pool=voices[key]||(voices[key]=[]), a=null, i;
+    for(i=0;i<pool.length;i++){ if(pool[i].paused){ a=pool[i]; break; } }
+    if(!a){
+      if(pool.length>=2){ kvpos[key]=(kvpos[key]||0)+1; a=pool[kvpos[key]%pool.length]; }
+      else{
+        a=new Audio(vurls[key]); a.preload='auto';
+        (function(k,el){ el.addEventListener('error',function(){ vmiss[k]=1; }); })(key,a);
+        pool.push(a);
+      }
+    }
+    a.volume=(vol==null?.8:vol);
+    if(rate) a.playbackRate=rate;
+    try{ a.currentTime=0; }catch(e){}
+    var pr=a.play();
+    if(pr&&pr.catch) pr.catch(function(){});
+    return true;
+  }catch(e){ return false; }
+}
+function stopVoices(){
+  for(var k in voices){
+    if(!voices.hasOwnProperty(k)) continue;
+    for(var i=0;i<voices[k].length;i++){ try{ voices[k][i].pause(); }catch(e){} }
+  }
+}
+function synth(name,extra){
+  if(!actx) return;
+  var t=actx.currentTime+0.005, i, n, base;
   try{
     if(name==='place'){ burst(t,.05,.3,900); beep(420,180,t,.09,'triangle',.45); }
-    else if(name==='line'){ burst(t,.16,.26,1800); beep(300,900,t,.18,'sine',.4); }
+    else if(name==='line'||name==='blast'){ burst(t,.16,.26,1800); beep(300,900,t,.18,'sine',.4); }
     else if(name==='combo'){
-      var n=Math.max(2,Math.min(5,extra||2));
-      for(var i=0;i<n;i++) beep(523.25*Math.pow(2,(i*4)/12),0,t+i*.07,.11,'triangle',.36);
+      n=Math.max(2,Math.min(5,extra||2));
+      for(i=0;i<n;i++) beep(523.25*Math.pow(2,(i*4)/12),0,t+i*.07,.11,'triangle',.36);
     }
+    else if(name==='praise'){ base=494+Math.min(5,extra||1)*66; beep(base,base*2,t,.13,'triangle',.3); }
     else if(name==='over'){
       burst(t,.3,.1,320);
       beep(392,392,t,.16,'sine',.36);
       beep(311,311,t+.15,.16,'sine',.36);
       beep(233,196,t+.3,.42,'sine',.34);
     }
-    else if(name==='on'){ beep(660,880,t,.09,'triangle',.32); }
-    document.documentElement.setAttribute('data-sfx',name);
+    else if(name==='win'){ beep(523,523,t,.12,'triangle',.34); beep(784,784,t+.12,.2,'triangle',.34); }
+    else if(name==='unlock'){ beep(523,784,t,.1,'triangle',.3); beep(784,1046,t+.09,.18,'triangle',.3); }
+    else if(name==='undo'){ beep(520,240,t,.12,'sine',.32); }
+    else { beep(660,880,t,.09,'triangle',.32); }
   }catch(e){}
+}
+function sfx(name,extra){
+  if(!sound) return;
+  var ac=audioCtx(); if(!ac) return;
+  if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+  loadKit();
+  var ok=false, r=.97+Math.random()*.06, t=extra||1;
+  try{
+    if(name==='place') ok=hit('place',.62,r);
+    else if(name==='line') ok=hit('clear',.74);
+    else if(name==='blast') ok=hit('blast',.8);
+    else if(name==='combo'){
+      if(t>=3) ok=hit('comboBig',.74);
+      if(!ok) ok=hit('combo',.74);
+    }
+    else if(name==='praise'){
+      if(t>=6){ ok=hit('jack',.82); if(!ok) ok=hit('p3',.7); hit('win',.5); }
+      else if(t>=5) ok=hit('jack',.76);
+      else if(t>=4){ ok=hit('p3',.74); hit('combo',.4); }
+      else if(t>=3) ok=hit('p3',.72);
+      else if(t>=2) ok=hit('p2',.7);
+      else ok=hit('p1',.62);
+    }
+    else if(name==='over') ok=hit('over',.76);
+    else if(name==='win') ok=hit('win',.8);
+    else if(name==='unlock') ok=hit('unlock',.8);
+    else if(name==='on'||name==='ui') ok=hit('ui',.6);
+  }catch(e){ ok=false; }
+  if(!ok) synth(name,extra);
+  document.documentElement.setAttribute('data-sfx',name);
 }
 function setSound(on,confirm,persist){
   sound=!!on;
   if(persist!==false) saveSound();
-  if(sound){ var ac=audioCtx(); if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} } if(confirm) sfx('on'); }
-  else if(actx&&actx.state==='running'){ try{ actx.suspend(); }catch(e){} }
+  if(sound){
+    var ac=audioCtx(); if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+    loadKit();
+    if(confirm) sfx('on');
+  } else {
+    if(actx&&actx.state==='running'){ try{ actx.suspend(); }catch(e){} }
+    stopVoices();
+  }
   sndBtn.setAttribute('aria-pressed',sound?'true':'false');
   sndBtn.setAttribute('aria-label',sound?'Matikan suara':'Nyalakan suara');
   sndOn.hidden=!sound; sndOff.hidden=sound;
@@ -481,7 +813,26 @@ var finalLines=document.getElementById('finalLines');
 var finalCombo=document.getElementById('finalCombo');
 var finalMoves=document.getElementById('finalMoves');
 var newNote=document.getElementById('newNote');
-var sbEl=document.getElementById('scoreboard'), sbLocal=document.getElementById('sbLocal'), sbGlobal=document.getElementById('sbGlobal');
+var gainEl=document.getElementById('gain');
+var praiseEl=document.getElementById('praise');
+var gateEl=document.getElementById('gate');
+var nameInput=document.getElementById('nameInput');
+var gateGo=document.getElementById('gateGo');
+var gateErr=document.getElementById('gateErr');
+var gateTitle=document.getElementById('gateTitle');
+var gateSub=document.getElementById('gateSub');
+var gateNote=document.getElementById('gateNote');
+var whoBtn=document.getElementById('whoBtn');
+var whoName=document.getElementById('whoName');
+var skinsEl=document.getElementById('skins');
+var skinNowEl=document.getElementById('skinNow');
+var skinBtn=document.getElementById('skinBtn');
+var skinDrawer=document.getElementById('skinDrawer');
+var lbRows=document.getElementById('lbRows');
+var lbNote=document.getElementById('lbNote');
+var lbNow=document.getElementById('lbNow');
+var sendBtn=document.getElementById('sendBtn');
+var sendBtnEnd=document.getElementById('sendBtnEnd');
 
 var cells=[];
 (function buildBoard(){
@@ -497,11 +848,13 @@ var cells=[];
 
 /* ---------- keadaan ---------- */
 var board=new Uint8Array(SIZE);
+/* bsk = kode gaya blok per sel, bmem = indeks meme per sel (kalau gaya meme) */
+var bsk=new Uint8Array(SIZE), bmem=new Int16Array(SIZE), hadImg=new Uint8Array(SIZE);
 var pieces=[], nextPieces=[];
-var score=0, combo=0, bestCombo=0, lines=0, cellsCleared=0, moves=0, undosLeft=MAX_UNDO, over=false;
+var score=0, combo=0, bestCombo=0, lines=0, bestLines=0, cellsCleared=0, moves=0, undosLeft=MAX_UNDO, over=false;
 var hist=[], counted=false, armed=false, sel=0;
 var cursor={x:0,y:0};
-var anim=new Map(), dropSet=new Set(), fxTimer=0, badTimer=0;
+var anim=new Map(), animDelay=new Map(), dropSet=new Set(), fxTimer=0, badTimer=0, praiseTimer=0;
 /* ---------- ukuran papan ---------- */
 var metrics={cell:32,gap:4,left:0,top:0,lift:30};
 function measure(){
@@ -517,17 +870,55 @@ function measure(){
 /* ---------- gambar ---------- */
 function renderBoard(){
   for(var i=0;i<SIZE;i++){
-    var c=board[i];
-    if(c===0 && anim.has(i)) c=anim.get(i);
-    cells[i].className='cell'+(c?(' c'+c):'')+(anim.has(i)?' clearing':'')+(dropSet.has(i)?' drop':'');
+    var c=board[i], sk=bsk[i]||0, cls='cell', r=(i/W)|0, cc=i%W;
+    if(c===0&&anim.has(i)) c=anim.get(i);
+    if(c){
+      cls+=' c'+c+' sk-'+sk;
+      if(anim.has(i)) cls+=' clearing';
+      if(dropSet.has(i)) cls+=' drop';
+    }
+    var el=cells[i];
+    if(el.className!==cls) el.className=cls;
+    if(c&&(sk===7||sk===8)){
+      if(sk===7){
+        el.style.setProperty('--px',(cc/(W-1)*100).toFixed(2)+'%');
+        el.style.setProperty('--py',(r/(H-1)*100).toFixed(2)+'%');
+      } else el.style.setProperty('--mm','url('+memeURL(bmem[i]>0?bmem[i]:0)+')');
+      hadImg[i]=1;
+    } else if(hadImg[i]&&!c){
+      el.removeAttribute('style'); hadImg[i]=0;
+    }
+    if(anim.has(i)) el.style.setProperty('--dl',(animDelay.get(i)||0)+'ms');
+    else if(el.style.getPropertyValue('--dl')) el.style.removeProperty('--dl');
   }
 }
 function clearGhost(){
   for(var i=0;i<SIZE;i++){
     var el=cells[i];
-    if(el.classList.contains('ghost-ok')){ el.classList.remove('ghost-ok'); el.style.removeProperty('--g'); }
-    else if(el.classList.contains('ghost-bad')) el.classList.remove('ghost-bad');
+    if(el.classList.contains('ghost-ok')||el.classList.contains('pre-clear')||el.classList.contains('ghost-bad')){
+      el.classList.remove('ghost-ok'); el.classList.remove('ghost-bad'); el.classList.remove('pre-clear');
+      el.style.removeProperty('--g');
+    }
   }
+  boardEl.classList.remove('pre-armed');
+}
+/* Kalau blok ditaruh di posisi ini, baris/kolom mana yang bakal penuh?
+   Dipakai untuk memberi tanda lebih dulu sebelum blok benar-benar dilepas. */
+var sim=new Uint8Array(SIZE);
+function previewLines(si,x,y){
+  var s=SHAPES[si], i, r, c, rows=[], cols=[];
+  sim.set(board);
+  for(i=0;i<s.c.length;i++){ sim[(y+s.c[i][0])*W+(x+s.c[i][1])]=1; }
+  for(r=0;r<H;r++){ var full=true; for(c=0;c<W;c++) if(!sim[r*W+c]){ full=false; break; } if(full) rows.push(r); }
+  for(c=0;c<W;c++){ var fc=true; for(r=0;r<H;r++) if(!sim[r*W+c]){ fc=false; break; } if(fc) cols.push(c); }
+  return {rows:rows,cols:cols};
+}
+function paintPreClear(si,x,y){
+  var pv=previewLines(si,x,y), r, c, i, hit={}, n=0;
+  for(i=0;i<pv.rows.length;i++){ r=pv.rows[i]; for(c=0;c<W;c++) hit[r*W+c]=1; }
+  for(i=0;i<pv.cols.length;i++){ c=pv.cols[i]; for(r=0;r<H;r++) hit[r*W+c]=1; }
+  for(i=0;i<SIZE;i++) if(hit[i]){ cells[i].classList.add('pre-clear'); n++; }
+  boardEl.classList.toggle('pre-armed',n>0);
 }
 function paintCells(si,x,y,ok,color){
   var s=SHAPES[si];
@@ -544,17 +935,21 @@ function paintGhost(){
   if(!drag||!drag.target) return;
   var p=pieces[drag.i]; if(!p) return;
   paintCells(p.s,drag.target.x,drag.target.y,drag.target.ok,PALETTE[p.c].g);
+  if(drag.target.ok) paintPreClear(p.s,drag.target.x,drag.target.y);
 }
 function paintTapGhost(){
   clearGhost();
   if(drag||over||!armed) return;
   var p=pieces[sel]; if(!p||p.used) return;
-  paintCells(p.s,cursor.x,cursor.y,fits(board,p.s,cursor.x,cursor.y),PALETTE[p.c].g);
+  var ok=fits(board,p.s,cursor.x,cursor.y);
+  paintCells(p.s,cursor.x,cursor.y,ok,PALETTE[p.c].g);
+  if(ok) paintPreClear(p.s,cursor.x,cursor.y);
 }
-function miniFor(shapeIdx,color,cellPx,gapPx){
+function miniFor(shapeIdx,color,cellPx,gapPx,skin,meme){
   var s=SHAPES[shapeIdx];
   var wrap=document.createElement('div');
-  wrap.className='mini';
+  wrap.className='mini sk-'+(skin||0);
+  if(skin===8) wrap.style.setProperty('--mm','url('+memeURL(meme>0?meme:0)+')');
   wrap.style.gridTemplateColumns='repeat('+s.w+','+cellPx+'px)';
   wrap.style.gridTemplateRows='repeat('+s.h+','+cellPx+'px)';
   wrap.style.gap=gapPx+'px';
@@ -594,7 +989,7 @@ function renderTray(){
     slot.dataset.i=String(i);
     if(p&&!p.used){
       var size=fitCell(p.s,availW,availH,2);
-      slot.appendChild(miniFor(p.s,p.c,size,2));
+      slot.appendChild(miniFor(p.s,p.c,size,2,p.sk,p.mk));
       (function(idx,el){ el.addEventListener('pointerdown',function(e){ onDown(e,idx); }); })(i,slot);
     }
     trayEl.appendChild(slot);
@@ -607,7 +1002,7 @@ function renderPeek(){
   var availW=Math.max(20,(gw-24)/3), availH=22;
   for(var i=0;i<NPIECES;i++){
     var p=nextPieces[i]; if(!p) continue;
-    peekEl.appendChild(miniFor(p.s,p.c,fitCell(p.s,availW,availH,1),1));
+    peekEl.appendChild(miniFor(p.s,p.c,fitCell(p.s,availW,availH,1),1,p.sk,p.mk));
   }
 }
 function tickScore(){
@@ -637,41 +1032,242 @@ function drawCursor(){
   }
 }
 
-/* Papan skor: skor pribadi dari localStorage + (kalau ada) top global dari scores.json.
-   Halaman ini HANYA membaca scores.json. Tidak ada kredensial dan tidak ada penulisan ke repo. */
-var globalTop=[];
-function sbRow(parent,rank,label,value,cls){
-  var row=document.createElement('div');
-  row.className='sbitem'+(cls?(' '+cls):'');
-  var i=document.createElement('i'); i.textContent=rank;
-  var s=document.createElement('span'); s.textContent=label;
-  var b=document.createElement('b'); b.textContent=String(value);
-  row.appendChild(i); row.appendChild(s); row.appendChild(b);
-  parent.appendChild(row);
+/* ---------- gerbang nama: wajib isi nama sebelum main ---------- */
+var NAME_LS='bb.name.v1';
+var player='';
+function cleanName(s){ return String(s==null?'':s).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16); }
+function loadName(){ try{ var v=cleanName(localStorage.getItem(NAME_LS)); player=v.length>=2?v:''; }catch(e){ player=''; } }
+function saveName(){ try{ localStorage.setItem(NAME_LS,player); }catch(e){} }
+function showName(){ whoName.textContent=player||'Pemain'; whoName.title=player||''; }
+function openGate(edit){
+  nameInput.value=player;
+  gateTitle.textContent=edit?'Ganti nama':'Siapa yang main?';
+  gateSub.textContent=edit?'Nama baru dipakai untuk skor berikutnya.':'Isi nama dulu, biar skormu bisa masuk papan peringkat. Cukup sekali, tersimpan di HP-mu.';
+  gateGo.textContent=edit?'Simpan':'Mulai main';
+  gateNote.hidden=!!edit;
+  gateErr.textContent='';
+  nameInput.removeAttribute('aria-invalid');
+  gateGo.dataset.mode=edit?'edit':'start';
+  gateEl.hidden=false;
+  try{ nameInput.focus(); }catch(e){}
 }
-function renderScores(){
-  var local=(stats.hist||[]).slice().sort(function(a,b){return b-a;}).slice(0,5);
-  sbLocal.textContent='';
-  for(var i=0;i<local.length;i++) sbRow(sbLocal,'#'+(i+1),'Kamu',local[i],'');
-  sbGlobal.textContent='';
-  if(globalTop.length){
-    sbGlobal.hidden=false;
-    for(var j=0;j<globalTop.length;j++) sbRow(sbGlobal,'#'+(j+1),String(globalTop[j].name||'Pemain'),globalTop[j].score,'global');
-  } else sbGlobal.hidden=true;
-  sbEl.hidden=(local.length===0&&globalTop.length===0);
+function submitName(){
+  if(gateEl.hidden) return;   /* Enter pada input tersembunyi tidak boleh menyimpan */
+  var v=cleanName(nameInput.value);
+  if(v.length<2){
+    nameInput.setAttribute('aria-invalid','true');
+    gateErr.textContent='Nama minimal 2 karakter, maksimal 16 (huruf, angka, spasi).';
+    try{ nameInput.focus(); }catch(e){}
+    return;
+  }
+  var first=!player, mode=gateGo.dataset.mode;
+  player=v; saveName(); showName();
+  gateEl.hidden=true;
+  sfx('ui'); syncSend();
+  if(first&&mode!=='edit'){ newGame(); }
 }
-function loadGlobalScores(){
-  if(typeof fetch!=='function') return;
-  fetch('scores.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
-    if(!d) return;
-    var list=d.top||d.leaderboard||[];
-    if(!Array.isArray(list)) return;
-    globalTop=list.filter(function(x){ return x&&typeof x.score==='number'&&isFinite(x.score); })
-      .sort(function(a,b){ return b.score-a.score; }).slice(0,3);
-    renderScores();
-  }).catch(function(){ /* diabaikan: papan skor global opsional */ });
+/* ---------- gaya blok: pilihan, buka lewat kombo, ganti sendiri ---------- */
+var SKIN_LS='bb.skins.v1', PREF_LS='bb.skinpref.v1';
+var unlocked={klasik:1,bevel:1,jelly:1};
+var skinPref='auto', curSkin=0;
+var photoOk=false, photoChecked=false, memeBad={}, memeChecked=false;
+function checkPhoto(){
+  if(photoChecked) return; photoChecked=true;
+  if(typeof Image!=='function'){ photoOk=true; return; }
+  try{ var im=new Image(); im.onload=function(){ photoOk=true; }; im.src='assets/puzzle.jpg'; }catch(e){ photoOk=true; }
+}
+function ensureMemeCheck(){
+  if(memeChecked||typeof Image!=='function') return;
+  memeChecked=true;
+  for(var i=0;i<MEME_IDS.length;i++) (function(k){
+    var im=new Image(); im.onerror=function(){ memeBad[k]=1; }; im.src=memeURL(k);
+  })(i);
+}
+function memeReady(){
+  ensureMemeCheck();
+  var ok=[], i;
+  for(i=0;i<MEME_IDS.length;i++) if(!memeBad[i]) ok.push(i);
+  if(!ok.length) return -1;
+  return ok[(Math.random()*ok.length)|0];
+}
+function unlockedList(){
+  var a=[];
+  for(var i=0;i<SKINS.length;i++) if(unlocked[SKINS[i].id]) a.push(SKINS[i]);
+  return a;
+}
+function autoUnlock(){
+  for(var i=0;i<SKINS.length;i++){
+    var s=SKINS[i];
+    if(unlocked[s.id]) continue;
+    if((s.combo&&stats.bestCombo>=s.combo)||(s.lines&&stats.bestLines>=s.lines)||(s.score&&stats.best>=s.score)) unlocked[s.id]=1;
+  }
+}
+function loadSkins(){
+  try{
+    var raw=localStorage.getItem(SKIN_LS);
+    if(raw){ var a=JSON.parse(raw); if(a&&a.length) for(var i=0;i<a.length;i++) if(skinById(a[i])) unlocked[a[i]]=1; }
+  }catch(e){}
+  try{ var pf=localStorage.getItem(PREF_LS); if(pf&&(pf==='auto'||skinById(pf))) skinPref=pf; }catch(e){}
+  autoUnlock();
+  curSkin=(skinPref==='auto')?((unlockedList()[(Math.random()*unlockedList().length)|0]||SKINS[0]).code):skinById(skinPref).code;
+}
+function saveSkins(){
+  try{
+    var a=[];
+    for(var i=0;i<SKINS.length;i++) if(unlocked[SKINS[i].id]) a.push(SKINS[i].id);
+    localStorage.setItem(SKIN_LS,JSON.stringify(a));
+  }catch(e){}
+}
+function savePref(){ try{ localStorage.setItem(PREF_LS,skinPref); }catch(e){} }
+function renderSkinChips(){
+  skinsEl.textContent='';
+  var mk=function(id,label,code,locked,req,active){
+    var b=document.createElement('button');
+    b.type='button'; b.className='chip'; b.dataset.skin=id;
+    b.setAttribute('aria-pressed',active?'true':'false');
+    if(locked) b.setAttribute('aria-label',label+', terkunci (buka: '+req+')');
+    var sw=document.createElement('span'); sw.className='sw';
+    var sk=(code!=null)?SCODES[code]:null;
+    if(sk&&sk.sw){ sw.style.setProperty('--a',sk.sw[0]); sw.style.setProperty('--b',sk.sw[1]); }
+    if(locked) sw.style.opacity='.4';
+    var t=document.createElement('span'); t.textContent=label;
+    b.appendChild(sw); b.appendChild(t);
+    if(locked){ var l=document.createElement('span'); l.className='lr'; l.textContent=req; b.appendChild(l); b.disabled=true; }
+    b.addEventListener('click',function(){ pickPref(id); });
+    skinsEl.appendChild(b);
+  };
+  mk('auto','Auto',null,false,'',skinPref==='auto');
+  for(var i=0;i<SKINS.length;i++){
+    var s=SKINS[i];
+    mk(s.id,s.n,s.code,!unlocked[s.id],s.req||'',skinPref===s.id);
+  }
+  var cur=(skinPref==='auto')?SCODES[curSkin]:skinById(skinPref);
+  skinNowEl.textContent=(skinPref==='auto'?'Auto · '+(cur?cur.n:'')+'' : (cur?cur.n:''));
+}
+function pickPref(id){
+  if(id!=='auto'){ var s=skinById(id); if(!s||!unlocked[id]) return; curSkin=s.code; }
+  skinPref=id; savePref();
+  applySkinsToSet(true);
+  renderSkinChips();
+  sfx('ui');
+  var cur=(id==='auto')?SCODES[curSkin]:skinById(id);
+  toast('Gaya: '+(id==='auto'?('auto · '+(cur?cur.n:'')):(cur?cur.n:'')));
+}
+/* Gaya dipasang per blok, jadi blok yang sudah di papan tetap dengan gayanya sendiri. */
+function assignSkin(p,code){
+  p.sk=code; p.mk=0;
+  if(p.sk===8){ p.mk=memeReady(); if(p.mk<0) p.sk=photoOk?7:0; }
+  if(p.sk===7&&!photoOk) p.sk=0;
+}
+function skinize(list,imp){
+  var i;
+  for(i=0;i<list.length;i++) assignSkin(list[i],curSkin);
+  if(imp>=3&&unlockedList().length>1&&Math.random()<.3){
+    var k=(Math.random()*list.length)|0, list2=unlockedList(), c=curSkin;
+    for(i=0;i<6;i++){ var s=list2[(Math.random()*list2.length)|0]; if(s.code!==curSkin){ c=s.code; break; } }
+    if(c!==curSkin) assignSkin(list[k],c);
+  }
+}
+function applySkinsToSet(repaint){
+  var i;
+  if(skinPref!=='auto'&&SCODES[curSkin]) curSkin=SCODES[curSkin].code;
+  for(i=0;i<NPIECES;i++){ if(pieces[i]) assignSkin(pieces[i],curSkin); }
+  if(repaint){ renderTray(); renderPeek(); }
+}
+function maybeFlipSkin(imp){
+  if(skinPref!=='auto'||imp<2) return;
+  var list=unlockedList();
+  if(list.length<2) return;
+  if(Math.random()>((imp>=4)?.75:.45)) return;
+  var s=list[(Math.random()*list.length)|0];
+  if(s.code===curSkin) return;
+  curSkin=s.code;
+  renderSkinChips();
+  toast('Gaya: '+s.n);
+  sfx('unlock');
+}
+/* Gaya baru kebuka saat pemain bikin kombo/rekor. */
+function checkUnlocks(t,extra){
+  var gain=[], i;
+  if(t&&t.combo>stats.bestCombo) stats.bestCombo=t.combo;
+  for(i=0;i<SKINS.length;i++){
+    var s=SKINS[i];
+    if(unlocked[s.id]) continue;
+    if((s.combo&&bestCombo>=s.combo)||(s.lines&&(extra||0)>=s.lines)||(s.score&&score>=s.score)){ unlocked[s.id]=1; gain.push(s); }
+  }
+  if(gain.length){
+    autoUnlock(); saveSkins(); renderSkinChips();
+    showPraise(3);
+    praiseEl.textContent='Gaya baru: '+gain[0].n+'!';
+    toast('Gaya baru kebuka: '+gain[0].n);
+    sfx('unlock');
+  }
 }
 
+/* ---------- papan peringkat ----------
+   Halaman ini HANYA membaca scores.json. Tidak ada token, tidak ada kredensial,
+   dan tidak ada kode di sini yang menulis ke repo. Kirim skor = pemain membuka
+   GitHub Issue (isi sudah terisi otomatis), lalu GitHub Actions repo memparsing
+   issue itu dan memperbarui scores.json. */
+var LB_REPO='https://github.com/zallxdpe/block-blast';
+var gTop=[], gLoaded=false, gErr=false;
+function issueURL(){
+  var sc=stats.best|0;
+  var title='SKOR: '+sc+' ('+(player||'Pemain')+')';
+  var body='nama: '+(player||'Pemain')+'\nskor: '+sc+'\nkombo: '+(stats.bestCombo|0)+'\nbaris: '+(stats.bestLines|0)+'\ntanggal: '+new Date().toISOString().slice(0,10)+'\n';
+  return LB_REPO+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+}
+function syncSend(){
+  var u=issueURL();
+  if(sendBtn) sendBtn.href=u;
+  if(sendBtnEnd) sendBtnEnd.href=u;
+  if(sendBtn) sendBtn.textContent='Kirim skor '+(stats.best|0)+' ke papan';
+}
+function lbRow(rank,label,date,value,me){
+  var row=document.createElement('div');
+  row.className='lbrow'+(me?' me':'');
+  var i=document.createElement('i'); i.textContent=rank;
+  var s=document.createElement('span'); s.textContent=label;
+  row.appendChild(i); row.appendChild(s);
+  if(date){ var e=document.createElement('em'); e.textContent=date; row.appendChild(e); }
+  var b=document.createElement('b'); b.textContent=String(value);
+  row.appendChild(b);
+  return row;
+}
+function renderLeaderboard(){
+  lbRows.textContent='';
+  var mine=stats.best|0, n=0;
+  if(mine>0){ lbRows.appendChild(lbRow('★',(player||'Kamu')+' (HP ini)','',mine,true)); n++; }
+  for(var j=0;j<gTop.length;j++){
+    var it=gTop[j];
+    lbRows.appendChild(lbRow('#'+(j+1),String(it.name||'Pemain'),String(it.date||''),it.score,false));
+    n++;
+  }
+  if(!n){
+    var p=document.createElement('p'); p.className='note';
+    p.textContent='Belum ada skor tersimpan. Main dulu, lalu kirim skormu.';
+    lbRows.appendChild(p);
+  }
+  lbNow.textContent=(mine>0?('★ '+mine):'-');
+  if(gErr) lbNote.textContent='Papan peringkat tidak bisa dimuat (mungkin sedang offline). Skor terbaikmu tetap tersimpan di HP ini, dan bisa dikirim nanti lewat tombol di bawah.';
+  else if(!gLoaded) lbNote.textContent='Memuat skor dari repo...';
+  else if(gTop.length) lbNote.textContent='Skor global dibaca dari scores.json di repo. Cara mengirim: buka issue lewat tombol di bawah, bot Actions repo yang menambahkan ke papan.';
+  else lbNote.textContent='scores.json masih kosong. Kirim skormu lewat tombol di bawah, bot Actions repo akan mengisinya.';
+  syncSend();
+}
+function loadGlobalScores(){
+  if(typeof fetch!=='function'){ gLoaded=true; renderLeaderboard(); return; }
+  fetch('scores.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    gLoaded=true;
+    if(!d){ renderLeaderboard(); return; }
+    var list=d.top||d.scores||d.leaderboard||[];
+    if(Array.isArray(list)){
+      gTop=list.filter(function(x){ return x&&typeof x.score==='number'&&isFinite(x.score); })
+        .sort(function(a,b){ return b.score-a.score; }).slice(0,8);
+    }
+    renderLeaderboard();
+  }).catch(function(){ gErr=true; gLoaded=true; renderLeaderboard(); });
+}
 function toast(main,accent){
   toastEl.textContent='';
   if(accent){ var b=document.createElement('b'); b.textContent=accent; toastEl.appendChild(b); }
@@ -692,24 +1288,31 @@ function place(idx,x,y){
   if(!p||p.used||!fits(board,p.s,x,y)) return null;
 
   hist.push({
-    board:board.slice(),
-    pieces:pieces.map(function(q){ return {s:q.s,c:q.c,used:q.used,x:q.x,y:q.y}; }),
-    next:nextPieces.map(function(q){ return {s:q.s,c:q.c,used:q.used,x:q.x,y:q.y}; }),
-    score:score, combo:combo, bestCombo:bestCombo, lines:lines, cellsCleared:cellsCleared, moves:moves
+    board:board.slice(), bsk:bsk.slice(), bmem:bmem.slice(),
+    pieces:pieces.map(function(q){ return {s:q.s,c:q.c,sk:q.sk,mk:q.mk,used:q.used,x:q.x,y:q.y}; }),
+    next:nextPieces.map(function(q){ return {s:q.s,c:q.c,sk:q.sk,mk:q.mk,used:q.used,x:q.x,y:q.y}; }),
+    score:score, combo:combo, bestCombo:bestCombo, lines:lines, bestLines:bestLines, cellsCleared:cellsCleared, moves:moves
   });
   if(hist.length>12) hist.shift();
 
   var s=SHAPES[p.s], i, r, c, newly=[];
   for(i=0;i<s.c.length;i++){
     var at=(y+s.c[i][0])*W+(x+s.c[i][1]);
-    board[at]=p.c; newly.push(at);
+    board[at]=p.c; bsk[at]=p.sk||0; bmem[at]=p.mk||0; newly.push(at);
   }
   var placedCells=s.c.length;
 
   var mark=new Uint8Array(SIZE), rows=0, cols=0, cleared=0;
   for(r=0;r<H;r++){ var full=true; for(c=0;c<W;c++) if(!board[r*W+c]){ full=false; break; } if(full){ rows++; for(c=0;c<W;c++) mark[r*W+c]=1; } }
   for(c=0;c<W;c++){ var fullc=true; for(r=0;r<H;r++) if(!board[r*W+c]){ fullc=false; break; } if(fullc){ cols++; for(r=0;r<H;r++) mark[r*W+c]=1; } }
-  for(i=0;i<SIZE;i++) if(mark[i]){ anim.set(i,board[i]); board[i]=0; cleared++; }
+  var order=0;
+  for(i=0;i<SIZE;i++){
+    if(!mark[i]) continue;
+    anim.set(i,board[i]);
+    animDelay.set(i,REDUCED?0:order++*10);
+    board[i]=0; bsk[i]=0; bmem[i]=0; cells[i].removeAttribute('style'); hadImg[i]=0;
+    cleared++;
+  }
   for(i=0;i<newly.length;i++) if(!mark[newly[i]]) dropSet.add(newly[i]);
 
   var totalLines=rows+cols, cross=(rows>0&&cols>0), gain=placedCells;
@@ -733,43 +1336,97 @@ function place(idx,x,y){
     nextPieces=genSet();
   }
   over=!anyFits(pieces,board);
-  return {gain:gain, rows:rows, cols:cols, cross:cross, cleared:cleared, total:totalLines, combo:combo};
+  return {gain:gain, rows:rows, cols:cols, cross:cross, cleared:cleared, total:totalLines, combo:combo, big:(rows+cols>=2)};
 }
 function undoMove(){
   if(undosLeft<=0||!hist.length) return false;
   var s=hist.pop();
   board=s.board.slice();
-  pieces=s.pieces.map(function(q){ return {s:q.s,c:q.c,used:q.used,x:q.x,y:q.y}; });
-  nextPieces=s.next.map(function(q){ return {s:q.s,c:q.c,used:q.used,x:q.x,y:q.y}; });
+  if(s.bsk) bsk=s.bsk.slice();
+  if(s.bmem) bmem=s.bmem.slice();
+  pieces=s.pieces.map(function(q){ return {s:q.s,c:q.c,sk:q.sk,mk:q.mk,used:q.used,x:q.x,y:q.y}; });
+  nextPieces=s.next.map(function(q){ return {s:q.s,c:q.c,sk:q.sk,mk:q.mk,used:q.used,x:q.x,y:q.y}; });
   score=s.score; combo=s.combo; bestCombo=s.bestCombo; lines=s.lines; cellsCleared=s.cellsCleared; moves=s.moves;
-  over=false; anim.clear(); dropSet.clear(); undosLeft--;
+  over=false; anim.clear(); animDelay.clear(); dropSet.clear(); undosLeft--;
   overEl.hidden=true;
   return true;
 }
-function endFx(){ anim.clear(); dropSet.clear(); renderBoard(); }
+function endFx(){ anim.clear(); animDelay.clear(); dropSet.clear(); renderBoard(); }
 
+/* Kata pujian bertingkat: makin besar pencapaiannya, makin heboh. */
+function showPraise(tier){
+  if(tier<1) return;
+  if(tier>6) tier=6;
+  var words=PWORDS[tier]||PWORDS[1];
+  praiseEl.textContent=words[(Math.random()*words.length)|0];
+  praiseEl.className='t'+tier;
+  if(REDUCED){ praiseEl.style.opacity='1'; }
+  else{
+    void praiseEl.offsetWidth;
+    praiseEl.classList.add('show');
+  }
+  if(praiseTimer) clearTimeout(praiseTimer);
+  praiseTimer=setTimeout(function(){ praiseEl.className=''; praiseEl.style.opacity='0'; praiseTimer=0; },REDUCED?600:1000);
+  sfx('praise',tier);
+}
+function showGain(n){
+  if(!(n>0)) return;
+  gainEl.textContent='+'+n;
+  gainEl.classList.remove('show');
+  if(REDUCED){ gainEl.style.opacity='1'; return; }
+  void gainEl.offsetWidth;
+  gainEl.classList.add('show');
+}
+function shakeBoard(){
+  if(REDUCED) return;
+  boardEl.classList.remove('shake');
+  void boardEl.offsetWidth;
+  boardEl.classList.add('shake');
+}
+boardEl.addEventListener('animationend',function(e){ if(e.target===boardEl) boardEl.classList.remove('shake'); });
+function praiseTier(res){
+  var t=1;
+  if(res.combo>=2) t=2;
+  if(res.total>=2) t=Math.max(t,3);
+  if(res.cross||res.total>=3||res.combo>=3) t=Math.max(t,4);
+  if((res.cross&&res.total>=2)||res.total>=4||res.combo>=4) t=5;
+  if(res.combo>=6) t=6;
+  return t;
+}
 /* ---------- setelah langkah ---------- */
 function afterMove(res){
   if(fxTimer){ clearTimeout(fxTimer); fxTimer=0; }
-  var hold=REDUCED?0:(anim.size?280:200);
+  var hold=REDUCED?0:(anim.size?300:200);
   if(anim.size||dropSet.size) fxTimer=setTimeout(function(){ fxTimer=0; endFx(); },hold);
   renderBoard(); renderTray(); renderPeek(); updateStats(); drawCursor();
   if(res.gain>0) tickScore();
+  showGain(res.gain);
+  var tier=res.total>0?praiseTier(res):0;
   if(res.total>0){
-    if(res.combo>=2) toast(res.cross?'kombo x'+res.combo+' · cross':'kombo x'+res.combo,'+'+res.gain);
-    else toast(res.total>1?(res.total+' baris'):'1 baris','+'+res.gain);
+    if(res.total>1) shakeBoard();
+    if(tier>=3) shakeBoard();
+    if(res.cross) toast('cross · '+res.total+' garis','+'+res.gain);
   }
-  if(res.total>0){ sfx('line'); if(res.combo>=2) sfx('combo',res.combo); }
-  else sfx('place');
   if(res.total>0){
-    if(res.combo>=2) buzz([0,16,36,16]); else buzz(14);
+    if(res.total>=2||res.cross) sfx('blast'); else sfx('line');
+    if(res.combo>=2) sfx('combo',res.combo);
+    setTimeout(function(){ if(tier) showPraise(tier); },REDUCED?0:110);
+  } else sfx('place');
+  if(res.total>0){
+    if(tier>=4) buzz([0,18,40,18,40,24]);
+    else if(res.combo>=2) buzz([0,16,36,16]);
+    else buzz(14);
   } else buzz(8);
-  if(over) setTimeout(finish, REDUCED?120:420);
+  checkUnlocks(res,res.total);
+  maybeFlipSkin(res.combo);
+  if(over) setTimeout(finish, REDUCED?120:(anim.size?420:380));
 }
 function finish(){
+  var record=(score>stats.best&&score>0);
   stats.last=score;
   if(score>stats.best) stats.best=score;
   if(bestCombo>stats.bestCombo) stats.bestCombo=bestCombo;
+  if(lines>stats.bestLines) stats.bestLines=lines;
   if(!counted){
     counted=true;
     stats.games+=1;
@@ -778,17 +1435,21 @@ function finish(){
   }
   stats.hist=(stats.hist||[]).concat([score]).slice(-10);
   saveStats();
-  renderScores();
+  autoUnlock(); saveSkins(); renderSkinChips();
+  renderLeaderboard();
   finalScore.textContent=String(score);
   finalLines.textContent=String(lines);
   finalCombo.textContent=String(bestCombo);
   finalMoves.textContent=String(moves);
-  newNote.textContent=(score>=stats.best&&score>0)?'Rekor baru' : ('Skor terbaikmu '+stats.best);
+  newNote.textContent=record?'Rekor baru' : ('Skor terbaikmu '+stats.best);
   overEl.hidden=false;
   armed=false;
+  clearGhost();
   updateStats();
   drawCursor();
+  syncSend();
   sfx('over');
+  if(record) setTimeout(function(){ sfx('win'); showPraise(4); },REDUCED?0:260);
   try{ againBtn.focus(); }catch(e){}
 }
 
@@ -796,24 +1457,34 @@ function finish(){
 function newGame(){
   seedRng((Date.now()^(Math.random()*4294967296))>>>0);
   board=new Uint8Array(SIZE);
-  anim.clear(); dropSet.clear();
+  bsk=new Uint8Array(SIZE); bmem=new Int16Array(SIZE); hadImg=new Uint8Array(SIZE);
+  anim.clear(); animDelay.clear(); dropSet.clear();
   if(fxTimer){ clearTimeout(fxTimer); fxTimer=0; }
-  score=0; combo=0; bestCombo=0; lines=0; cellsCleared=0; moves=0; undosLeft=MAX_UNDO; over=false; counted=false;
+  if(praiseTimer){ clearTimeout(praiseTimer); praiseTimer=0; }
+  praiseEl.className=''; praiseEl.style.opacity='0';
+  gainEl.className='gain'; gainEl.textContent='';
+  score=0; combo=0; bestCombo=0; lines=0; bestLines=0; cellsCleared=0; moves=0; undosLeft=MAX_UNDO; over=false; counted=false;
   hist=[]; armed=false; sel=0; cursor.x=0; cursor.y=0;
+  autoUnlock();
+  if(skinPref==='auto'){ var ul=unlockedList(); curSkin=(ul[(Math.random()*ul.length)|0]||SKINS[0]).code; }
+  else curSkin=skinById(skinPref).code;
   pieces=genSet();
+  skinize(pieces);
   nextPieces=genSet();
+  skinize(nextPieces);
   overEl.hidden=true;
   over=!anyFits(pieces,board);
   measure();
   clearGhost();
-  renderBoard(); renderTray(); renderPeek(); updateStats(); drawCursor();
+  renderBoard(); renderTray(); renderPeek(); updateStats(); drawCursor(); renderSkinChips();
 }
 /* ---------- seret & lepas ---------- */
 var drag=null;
 function buildGhostEl(p){
   var s=SHAPES[p.s], cell=metrics.cell, gap=metrics.gap;
   var wrap=document.createElement('div');
-  wrap.className='mini';
+  wrap.className='mini sk-'+(p.sk||0);
+  if(p.sk===8) wrap.style.setProperty('--mm','url('+memeURL(p.mk>0?p.mk:0)+')');
   wrap.style.gridTemplateColumns='repeat('+s.w+','+cell+'px)';
   wrap.style.gridTemplateRows='repeat('+s.h+','+cell+'px)';
   wrap.style.gap=gap+'px';
@@ -890,10 +1561,14 @@ function onDown(e,idx){
   drag={i:idx,id:e.pointerId,target:null,el:buildGhostEl(p),sx:e.clientX,sy:e.clientY,moved:false};
   dragLayer.textContent='';
   dragLayer.appendChild(drag.el);
+  /* posisi dihitung dan dipasang SEBELUM lapisan ini ditampilkan, biar blok
+     tidak sempat nongol di sudut kiri atas selama satu frame */
+  drag.target=targetFrom(e.clientX,e.clientY);
+  if(!drag.target) drag.target={x:0,y:0,ok:false};
+  paintGhost();
   dragLayer.style.display='block';
   dragLayer.style.opacity=REDUCED?'1':'0';
   if(!REDUCED) requestAnimationFrame(function(){ if(drag) dragLayer.style.opacity='1'; });
-  onMove(e);
   try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){}
   armed=true; sel=idx;
   markPicked(); drawCursor();
@@ -914,6 +1589,7 @@ function endDrag(e){
   var t=drag.target, idx=drag.i, moved=drag.moved;
   drag=null;
   dragLayer.style.display='none';
+  dragLayer.style.transform='translate3d(-9999px,-9999px,0)';
   dragLayer.textContent='';
   clearGhost();
   if(t&&t.ok){
@@ -971,6 +1647,7 @@ function tryPlaceAtCursor(){
   if(res) afterMove(res);
 }
 document.addEventListener('keydown',function(e){
+  if(!gateEl.hidden) return;
   if(!overEl.hidden&&e.key!=='r'&&e.key!=='R'&&e.key!=='Escape') return;
   var k=e.key;
   if(k==='1'||k==='2'||k==='3'){ selectPiece(parseInt(k,10)-1); renderTray(); return; }
@@ -987,14 +1664,29 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- tombol ---------- */
 function doUndo(){
-  if(undoMove()){ clearGhost(); renderBoard(); renderTray(); renderPeek(); updateStats(); drawCursor(); paintTapGhost(); }
+  if(undoMove()){ clearGhost(); renderBoard(); renderTray(); renderPeek(); updateStats(); drawCursor(); paintTapGhost(); sfx('undo'); }
 }
 undoBtn.addEventListener('click',doUndo);
-newBtn.addEventListener('click',newGame);
-againBtn.addEventListener('click',newGame);
+function startGame(){
+  if(!player){ openGate(true); return; }
+  sfx('ui');
+  newGame();
+}
+newBtn.addEventListener('click',startGame);
+againBtn.addEventListener('click',startGame);
 sndBtn.addEventListener('click',function(){ setSound(!sound,true); });
+whoBtn.addEventListener('click',function(){ openGate(true); });
+gateGo.addEventListener('click',submitName);
+nameInput.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submitName(); } });
+nameInput.addEventListener('input',function(){ gateErr.textContent=''; nameInput.removeAttribute('aria-invalid'); });
+skinBtn.addEventListener('click',function(){
+  skinDrawer.open=!skinDrawer.open;
+  skinBtn.setAttribute('aria-expanded',skinDrawer.open?'true':'false');
+  if(skinDrawer.open&&typeof skinDrawer.scrollIntoView==='function') skinDrawer.scrollIntoView({block:'nearest'});
+});
+skinDrawer.addEventListener('toggle',function(){ skinBtn.setAttribute('aria-expanded',skinDrawer.open?'true':'false'); });
 copyBtn.addEventListener('click',function(){
-  var payload={name:'Pemain',score:score,lines:lines,combo:bestCombo,date:new Date().toISOString().slice(0,10)};
+  var payload={name:player||'Pemain',score:score,lines:lines,combo:bestCombo,date:new Date().toISOString().slice(0,10)};
   var txt=JSON.stringify(payload);
   var done=function(){ copyBtn.textContent='Tersalin'; setTimeout(function(){ copyBtn.textContent='Salin skor (JSON)'; },1400); };
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1011,11 +1703,17 @@ function fallbackCopy(txt,cb){
 
 /* ---------- mulai ---------- */
 loadStats();
+autoUnlock();
+loadSkins();
 loadSound();
 setSound(sound,false,false);
-newGame();
-renderScores();
+loadName();
+showName();
+renderSkinChips();
+checkPhoto();
+renderLeaderboard();
 loadGlobalScores();
+if(player) newGame(); else openGate(false);
 })();
 </script>
 </body>
